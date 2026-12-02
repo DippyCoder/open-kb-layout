@@ -10,6 +10,7 @@ import { Editor } from "./pages/Editor";
 import { Mine } from "./pages/Mine";
 import { UserPage } from "./pages/UserPage";
 import { NotFound } from "./pages/NotFound";
+import { Privacy } from "./pages/Privacy";
 
 export function Logo() {
   return (
@@ -118,6 +119,7 @@ function Footer() {
           <a href={REPO_URL} rel="noreferrer" target="_blank" className="gh-link">
             <GithubIcon /> Source on GitHub
           </a>
+          <Link to="/privacy">Privacy</Link>
           <span className="dim">MIT License</span>
         </div>
       </div>
@@ -146,6 +148,7 @@ export function App() {
           <Route path="/editor/:id" element={<Editor />} />
           <Route path="/me" element={<Mine />} />
           <Route path="/u/:login" element={<UserPage />} />
+          <Route path="/privacy" element={<Privacy />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
