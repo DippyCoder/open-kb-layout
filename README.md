@@ -45,3 +45,4 @@ With `DEV_LOGIN=1` and no `GITHUB_CLIENT_ID`, "Sign in" logs you in as a local u
 - Writes to the account TOML use R2 conditional puts (etag) and retry, so two tabs saving at once do not overwrite each other.
 - Featured layouts are chosen by admins with the Feature button on a public layout page. With none chosen, the home page shows the most recent public layouts.
 - Import accepts this site's JSON, KLE downloaded JSON and KLE raw data. Export offers JSON, KLE JSON, PNG and SVG.
+- Export, MOA keycaps generates printable STL keycaps for the selected keys or the whole layout. It runs in the browser (manifold-3d WASM in a Web Worker), so no Cloudflare CPU limits apply. Several sizes download as a ZIP with one STL per size and the count in each file name.

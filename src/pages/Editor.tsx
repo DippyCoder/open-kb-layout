@@ -7,6 +7,7 @@ import {
   Download,
   FileJson,
   Image,
+  Box,
   LayoutTemplate,
   Maximize2,
   Plus,
@@ -39,6 +40,7 @@ import {
 import { downloadKle, downloadNative, downloadPng, downloadSvg, readFileText } from "../lib/files";
 import { KeyboardView, U } from "../components/KeyboardView";
 import { GithubIcon, Menu, Modal, Spinner, useApp } from "../components/ui";
+import { KeycapExport } from "../components/KeycapExport";
 import { EditorPanel, type Tab } from "./EditorPanel";
 import { TemplatePicker, type PickSource } from "./TemplatePicker";
 
@@ -120,6 +122,7 @@ export function Editor() {
   const [pasteText, setPasteText] = useState("");
   const [signInOpen, setSignInOpen] = useState(false);
   const [dropping, setDropping] = useState(false);
+  const [keycapsOpen, setKeycapsOpen] = useState(false);
 
   const svgRef = useRef<SVGSVGElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
@@ -845,6 +848,9 @@ export function Editor() {
                 <button className="opt" onClick={() => { close(); exportImage("svg"); }}>
                   <Image /> SVG image
                 </button>
+                <button className="opt" onClick={() => { close(); setKeycapsOpen(true); }}>
+                  <Box /> MOA keycaps (STL)
+                </button>
               </>
             )}
           </Menu>
@@ -981,6 +987,7 @@ export function Editor() {
         }}
       />
 
+      <KeycapExport open={keycapsOpen} onClose={() => setKeycapsOpen(false)} layout={layout} selected={sel} toast={toast} />
       <TemplatePicker open={pickerOpen} onClose={() => setPickerOpen(false)} onPick={applyPick} />
       <Modal
         open={pasteOpen}

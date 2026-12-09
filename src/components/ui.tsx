@@ -14,7 +14,7 @@ interface AppState {
   toast: (message: string, kind?: ToastKind) => void;
 }
 
-type ToastKind = "ok" | "err" | "info";
+export type ToastKind = "ok" | "err" | "info";
 interface Toast {
   id: number;
   message: string;
