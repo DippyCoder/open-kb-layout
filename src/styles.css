@@ -2054,3 +2054,84 @@ main > section + section {
   font-size: 0.8rem;
   letter-spacing: 0;
 }
+
+.kc {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.kc-view {
+  display: grid;
+  gap: 8px;
+}
+.kc-preview {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: var(--r-m);
+  background: var(--canvas);
+  box-shadow: inset 0 0 0 1px var(--line);
+  overflow: hidden;
+}
+.kc-preview canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  transition: opacity 0.2s;
+}
+.kc-preview canvas:active {
+  cursor: grabbing;
+}
+.kc-preview.busy canvas {
+  opacity: 0.55;
+}
+.kc-spin {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+}
+.kc-note {
+  position: absolute;
+  inset: auto 12px 12px;
+  text-align: center;
+}
+.kc-side {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.kc-side .seg {
+  width: 100%;
+}
+.kc-side .seg button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.kc-sizes {
+  display: grid;
+  gap: 8px;
+}
+.kc-count {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  opacity: 0.7;
+}
+.kc-params {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+.kc-reset {
+  justify-self: start;
+}
+@media (max-width: 640px) {
+  .kc {
+    grid-template-columns: 1fr;
+  }
+  .kc-preview {
+    aspect-ratio: 4 / 3;
+  }
+}

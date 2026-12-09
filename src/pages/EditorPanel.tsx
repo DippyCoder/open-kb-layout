@@ -33,7 +33,7 @@ const SLOT_NAMES = [
 
 const fmt = (v: number | undefined) => (v === undefined ? "" : String(round4(v)));
 
-function NumField({
+export function NumField({
   label,
   value,
   onChange,
