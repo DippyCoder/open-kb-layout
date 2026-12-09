@@ -2135,3 +2135,17 @@ main > section + section {
     aspect-ratio: 4 / 3;
   }
 }
+.kc-step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.kc-step .small {
+  min-width: 96px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.kc-side .seg.kc-modes {
+  width: 100%;
+}
