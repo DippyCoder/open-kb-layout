@@ -95,17 +95,23 @@ function hexToRgb(hex: string): [number, number, number] {
 
 const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-export function KeycapPreview({ mesh, color, busy }: { mesh: CapMesh | null; color: string; busy: boolean }) {
+export interface PreviewPart {
+  mesh: CapMesh;
+  color: string;
+}
+
+export function KeycapPreview({ parts, busy }: { parts: PreviewPart[]; busy: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const glRef = useRef<{
     gl: WebGLRenderingContext;
     prog: WebGLProgram;
-    posBuf: WebGLBuffer;
-    nrmBuf: WebGLBuffer;
   } | null>(null);
-  const model = useRef<ReturnType<typeof flatten> | null>(null);
+  const model = useRef<{
+    items: { posBuf: WebGLBuffer; nrmBuf: WebGLBuffer; count: number; color: string }[];
+    center: number[];
+    radius: number;
+  } | null>(null);
   const view = useRef({ yaw: -0.5, pitch: 0.62, vYaw: 0, vPitch: 0 });
-  const colorRef = useRef(color);
   const frame = useRef(0);
   const [unsupported, setUnsupported] = useState(false);
 
@@ -137,8 +143,19 @@ export function KeycapPreview({ mesh, color, busy }: { mesh: CapMesh | null; col
     gl.useProgram(prog);
     gl.uniformMatrix4fv(gl.getUniformLocation(prog, "uMvp"), false, mvp);
     gl.uniformMatrix4fv(gl.getUniformLocation(prog, "uRot"), false, rot);
-    gl.uniform3fv(gl.getUniformLocation(prog, "uColor"), hexToRgb(colorRef.current));
-    gl.drawArrays(gl.TRIANGLES, 0, m.count);
+    for (const item of m.items) {
+      for (const [buf, name] of [
+        [item.posBuf, "aPos"],
+        [item.nrmBuf, "aNormal"],
+      ] as const) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        const loc = gl.getAttribLocation(prog, name);
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 0, 0);
+      }
+      gl.uniform3fv(gl.getUniformLocation(prog, "uColor"), hexToRgb(item.color));
+      gl.drawArrays(gl.TRIANGLES, 0, item.count);
+    }
   };
 
   const request = () => {
@@ -163,11 +180,9 @@ export function KeycapPreview({ mesh, color, busy }: { mesh: CapMesh | null; col
     gl.attachShader(prog, shader(gl.VERTEX_SHADER, VERT));
     gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FRAG));
     gl.linkProgram(prog);
-    const posBuf = gl.createBuffer()!;
-    const nrmBuf = gl.createBuffer()!;
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.CULL_FACE);
-    glRef.current = { gl, prog, posBuf, nrmBuf };
+    glRef.current = { gl, prog };
     const ro = new ResizeObserver(request);
     ro.observe(canvas);
     return () => {
@@ -180,28 +195,30 @@ export function KeycapPreview({ mesh, color, busy }: { mesh: CapMesh | null; col
 
   useEffect(() => {
     const g = glRef.current;
-    if (!g || !mesh) return;
-    const m = flatten(mesh);
-    const { gl, prog, posBuf, nrmBuf } = g;
-    gl.useProgram(prog);
-    for (const [buf, data, name] of [
-      [posBuf, m.pos, "aPos"],
-      [nrmBuf, m.nrm, "aNormal"],
-    ] as const) {
-      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-      const loc = gl.getAttribLocation(prog, name);
-      gl.enableVertexAttribArray(loc);
-      gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 0, 0);
+    if (!g) return;
+    const { gl } = g;
+    for (const item of model.current?.items ?? []) {
+      gl.deleteBuffer(item.posBuf);
+      gl.deleteBuffer(item.nrmBuf);
     }
-    model.current = m;
+    if (!parts.length) {
+      model.current = null;
+      request();
+      return;
+    }
+    const flat = parts.map((p) => ({ ...flatten(p.mesh), color: p.color }));
+    const items = flat.map((f) => {
+      const upload = (data: Float32Array) => {
+        const buf = gl.createBuffer()!;
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+        return buf;
+      };
+      return { posBuf: upload(f.pos), nrmBuf: upload(f.nrm), count: f.count, color: f.color };
+    });
+    model.current = { items, center: flat[0].center, radius: flat[0].radius };
     request();
-  }, [mesh]);
-
-  useEffect(() => {
-    colorRef.current = color;
-    request();
-  }, [color]);
+  }, [parts]);
 
   const drag = useRef<{ id: number; x: number; y: number; t: number } | null>(null);
 
